@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #241710;
+  --color-muted: #75675b;
+  --color-cream: #f5f0e6;
+  --color-sand: #efe7d8;
+  --color-line: #e4dac8;
+  --color-surface: #fffefb;
+
+  --color-caramel: #9a5a2b;
+  --color-caramel-dark: #7f4820;
+  --color-caramel-soft: #f6e6d2;
+
+  --color-ok: #1b6b45;
+  --color-ok-soft: #def3e7;
+  --color-warn: #865200;
+  --color-warn-soft: #fdeecb;
+  --color-bad: #b02a2a;
+  --color-bad-soft: #fbe4e1;
+}
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cfc1a9 transparent;
+  }
+  body {
+    @apply bg-cream font-sans text-sm text-ink antialiased;
+  }
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-caramel);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Saat mencetak, hanya struk yang tampil (kertas 80 mm). */
+.area-cetak {
+  display: none;
+}
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+  body > *:not(.area-cetak) {
+    display: none !important;
+  }
+  .area-cetak {
+    display: block;
+  }
+  body {
+    background: white;
+  }
+}
