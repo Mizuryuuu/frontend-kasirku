@@ -2,57 +2,65 @@ import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/Button'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Modal } from '@/components/Modal'
 import { getShiftAktif } from '@/features/shift/api'
 import { sessionStore } from '@/lib/session'
 import { useSesi } from '../hooks'
 
-/** Kasir diperingatkan lebih dulu bila shift masih terbuka (FE-02). */
+/** Selalu minta konfirmasi; Kasir juga diingatkan bila shift masih terbuka (FE-02). */
 export function LogoutButton({ className }: { className?: string }) {
   const { role } = useSesi()
   const navigate = useNavigate()
   const [cek, setCek] = useState(false)
-  const [peringatan, setPeringatan] = useState(false)
+  const [dialog, setDialog] = useState<'biasa' | 'shift' | null>(null)
+  const tutup = () => setDialog(null)
+  const keluar = () => sessionStore.set(null)
 
-  async function keluar() {
-    if (role === 'KASIR') {
-      setCek(true)
-      // Bila server tidak bisa dihubungi, pengguna tetap boleh keluar.
-      const shift = await getShiftAktif().catch(() => null)
-      setCek(false)
-      if (shift) return setPeringatan(true)
-    }
-    sessionStore.set(null)
+  async function tanya() {
+    if (role !== 'KASIR') return setDialog('biasa')
+    setCek(true)
+    // Bila server tidak bisa dihubungi, pengguna tetap boleh keluar.
+    const shift = await getShiftAktif().catch(() => null)
+    setCek(false)
+    setDialog(shift ? 'shift' : 'biasa')
   }
 
   return (
     <>
-      <Button onClick={keluar} loading={cek} className={className}>
+      <Button onClick={tanya} loading={cek} className={className}>
         {!cek && <LogOut className="size-4" aria-hidden />}
         Keluar
       </Button>
-      {peringatan && (
+      {dialog === 'biasa' && (
+        <ConfirmDialog judul="Apakah Anda yakin keluar?" tombol="Ya, keluar" onTutup={tutup} onKonfirmasi={keluar}>
+          Anda perlu masuk lagi untuk memakai KasirKu.
+        </ConfirmDialog>
+      )}
+      {dialog === 'shift' && (
         <Modal
-          judul="Shift masih terbuka"
+          judul="Apakah Anda yakin keluar?"
           lebar="sm"
-          onTutup={() => setPeringatan(false)}
+          onTutup={tutup}
           kaki={
             <>
-              <Button onClick={() => sessionStore.set(null)}>Tetap keluar</Button>
+              <Button onClick={tutup}>Batal</Button>
               <Button
-                varian="utama"
                 onClick={() => {
-                  setPeringatan(false)
+                  tutup()
                   navigate('/shift')
                 }}
               >
                 Ke halaman Shift
               </Button>
+              <Button varian="bahaya" onClick={keluar}>
+                Ya, keluar
+              </Button>
             </>
           }
         >
-          Tutup shift dan hitung kas laci sebelum keluar. Jika Anda tetap keluar, shift ini terus
-          berjalan sampai Anda masuk dan menutupnya.
+          Shift Anda masih terbuka. Sebaiknya tutup shift dan hitung kas laci dulu. Jika tetap keluar,
+          shift terus berjalan sampai Anda masuk lagi dan menutupnya.
         </Modal>
       )}
     </>

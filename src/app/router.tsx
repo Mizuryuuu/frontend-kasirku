@@ -1,5 +1,5 @@
 import { lazy, type ComponentType } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { AppLayout } from './AppLayout'
 import { ForbiddenPage, KeBeranda, NotFoundPage, RequireAuth, RequireRole } from './guards'
@@ -40,8 +40,8 @@ export const router = createBrowserRouter([
             children: [
               { path: 'dashboard', element: malas(() => import('@/features/dashboard/pages/DashboardPage'), 'DashboardPage') },
               { path: 'pengguna', element: malas(() => import('@/features/users/pages/UsersPage'), 'UsersPage') },
-              { path: 'kategori', element: malas(() => import('@/features/categories/pages/CategoriesPage'), 'CategoriesPage') },
-              { path: 'satuan', element: malas(() => import('@/features/units/pages/UnitsPage'), 'UnitsPage') },
+              { path: 'kategori', element: malas(() => import('@/features/categories/pages/CategoriesUnitsPage'), 'CategoriesUnitsPage') },
+              { path: 'satuan', element: <Navigate to="/kategori" replace /> },
               { path: 'supplier', element: malas(() => import('@/features/suppliers/pages/SuppliersPage'), 'SuppliersPage') },
               { path: 'utang', element: malas(() => import('@/features/debts/pages/DebtsPage'), 'DebtsPage') },
               { path: 'persetujuan', element: malas(() => import('@/features/approvals/pages/ApprovalsPage'), 'ApprovalsPage') },

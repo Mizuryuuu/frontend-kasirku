@@ -88,11 +88,7 @@ export function TambahProdukDialog({ onTutup }: { onTutup: () => void }) {
           <Peringatan>
             Produk butuh kategori dan satuan. Buat dulu di{' '}
             <Link to="/kategori" className="underline">
-              Kategori
-            </Link>{' '}
-            dan{' '}
-            <Link to="/satuan" className="underline">
-              Satuan
+              Kategori & satuan
             </Link>
             .
           </Peringatan>

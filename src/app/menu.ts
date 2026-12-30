@@ -7,7 +7,6 @@ import {
   Package,
   PackagePlus,
   Receipt,
-  Ruler,
   ShieldCheck,
   ShoppingBasket,
   Tags,
@@ -47,8 +46,7 @@ export const MENU_ADMIN: { judul: string; isi: ItemMenu[] }[] = [
     judul: 'Barang',
     isi: [
       { ke: '/produk', teks: 'Produk', ikon: Package },
-      { ke: '/kategori', teks: 'Kategori', ikon: Tags },
-      { ke: '/satuan', teks: 'Satuan', ikon: Ruler },
+      { ke: '/kategori', teks: 'Kategori & satuan', ikon: Tags },
       { ke: '/opname', teks: 'Stock opname', ikon: ClipboardCheck },
     ],
   },

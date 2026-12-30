@@ -7,26 +7,27 @@ import { Button } from '@/components/Button'
 import { DataTable } from '@/components/DataTable'
 import { Field, Input } from '@/components/Field'
 import { Modal } from '@/components/Modal'
-import { Card, Page } from '@/components/Page'
+import { Card, CardHeader } from '@/components/Page'
 import { Kosong, Muat } from '@/components/State'
 import { petakanErrorForm } from '@/lib/errors'
 import { useCreateKategori, useKategori, useUpdateKategori } from '../hooks'
 import type { Kategori } from '../types'
 
-export function CategoriesPage() {
+export function KategoriSection() {
   const kategori = useKategori()
   const [dialog, setDialog] = useState<Kategori | 'baru' | null>(null)
   return (
-    <Page
-      judul="Kategori"
-      keterangan="Kelompok produk yang tampil sebagai filter di layar kasir"
-      aksi={
-        <Button varian="utama" onClick={() => setDialog('baru')}>
-          <Plus className="size-4" aria-hidden /> Tambah kategori
-        </Button>
-      }
-    >
-      <Card className="max-w-3xl">
+    <>
+      <Card>
+        <CardHeader
+          judul="Kategori"
+          keterangan="Filter produk di layar kasir"
+          aksi={
+            <Button ukuran="kecil" varian="utama" onClick={() => setDialog('baru')}>
+              <Plus className="size-3.5" aria-hidden /> Tambah kategori
+            </Button>
+          }
+        />
         <Muat query={kategori}>
           {(data) => (
             <DataTable
@@ -56,7 +57,7 @@ export function CategoriesPage() {
           onTutup={() => setDialog(null)}
         />
       )}
-    </Page>
+    </>
   )
 }
 

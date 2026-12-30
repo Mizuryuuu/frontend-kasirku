@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Badge, StatusBadge } from '@/components/Badge'
+import { StatusBadge } from '@/components/Badge'
 import { Button } from '@/components/Button'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { DataTable, type Kolom } from '@/components/DataTable'
@@ -9,7 +9,7 @@ import { Card, Cari, Page, Toolbar } from '@/components/Page'
 import { Kosong, Muat } from '@/components/State'
 import { useSesi } from '@/features/auth/hooks'
 import { useKategori } from '@/features/categories/hooks'
-import { angka, rupiah } from '@/lib/format'
+import { rupiah } from '@/lib/format'
 import { useDebounce } from '@/lib/useDebounce'
 import {
   HargaDialog,
@@ -17,11 +17,14 @@ import {
   TambahProdukDialog,
   UbahProdukDialog,
 } from '../components/ProductDialogs'
+import { DetailProdukDialog, Stok } from '../components/DetailProduk'
 import { useProduk, useSetAktifProduk } from '../hooks'
 import { useBatasStok } from '../stok'
 import type { Produk } from '../types'
 
-type Dialog = { jenis: 'tambah' } | { jenis: 'ubah' | 'harga' | 'konversi' | 'aktif'; produk: Produk }
+type Dialog =
+  | { jenis: 'tambah' }
+  | { jenis: 'detail' | 'ubah' | 'harga' | 'konversi' | 'aktif'; produk: Produk }
 
 export function ProductsPage() {
   const admin = useSesi().role === 'ADMIN'
@@ -35,6 +38,12 @@ export function ProductsPage() {
   const kategori = useKategori()
   const setAktif = useSetAktifProduk()
   const tutup = () => setDialog(null)
+  // Data terbaru dari daftar, supaya detail ikut berubah setelah disimpan.
+  const dipilih =
+    dialog && dialog.jenis !== 'tambah'
+      ? (produk.data?.find((p) => p.id === dialog.produk.id) ?? dialog.produk)
+      : null
+  const keDetail = () => dipilih && setDialog({ jenis: 'detail', produk: dipilih })
 
   const kolom: Kolom<Produk>[] = [
     {
@@ -42,68 +51,32 @@ export function ProductsPage() {
       isi: (p) => (
         <>
           <span className="font-semibold">{p.nama}</span>
-          <span className="block text-xs text-muted">
-            {[p.kodeProduk, p.barcode, p.sku && `SKU ${p.sku}`].filter(Boolean).join(' · ')}
-          </span>
+          <span className="block text-xs text-muted">{p.kategori}</span>
         </>
       ),
     },
-    { judul: 'Kategori', isi: (p) => p.kategori },
+    { judul: 'Stok', kanan: true, isi: (p) => <Stok produk={p} batas={batas} /> },
     {
-      judul: 'Stok',
+      judul: 'Harga jual',
       kanan: true,
-      isi: (p) => (
-        <span className="inline-flex items-center justify-end gap-1.5">
-          {p.aktif && p.stok <= batas && (
-            <Badge nada={p.stok === 0 ? 'bahaya' : 'tunggu'}>{p.stok === 0 ? 'Habis' : 'Menipis'}</Badge>
-          )}
-          {angka(p.stok)} {p.satuanDasar}
-        </span>
-      ),
+      isi: (p) => <span className="font-semibold">{rupiah(p.hargaJual)}</span>,
     },
   ]
-  if (admin) kolom.push({ judul: 'Harga beli', kanan: true, isi: (p) => rupiah(p.hargaBeli) })
+  if (nonaktif)
+    kolom.push({ judul: 'Status', isi: (p) => <StatusBadge status={p.aktif ? 'AKTIF' : 'NONAKTIF'} /> })
   kolom.push({
-    judul: 'Harga jual',
-    kanan: true,
+    judul: 'Tindakan',
+    aksi: true,
     isi: (p) => (
-      <>
-        <span className="font-semibold">{rupiah(p.hargaJual)}</span>
-        {admin && p.peringatan && (
-          <span className="block text-xs font-medium text-warn">Di bawah harga beli</span>
-        )}
-      </>
+      <Button
+        ukuran="kecil"
+        aria-label={`Detail ${p.nama}`}
+        onClick={() => setDialog({ jenis: 'detail', produk: p })}
+      >
+        Detail
+      </Button>
     ),
   })
-  if (admin) {
-    if (nonaktif)
-      kolom.push({ judul: 'Status', isi: (p) => <StatusBadge status={p.aktif ? 'AKTIF' : 'NONAKTIF'} /> })
-    kolom.push({
-      judul: 'Tindakan',
-      aksi: true,
-      isi: (p) => (
-        <>
-          <Button ukuran="kecil" onClick={() => setDialog({ jenis: 'ubah', produk: p })}>
-            Ubah
-          </Button>
-          <Button ukuran="kecil" onClick={() => setDialog({ jenis: 'harga', produk: p })}>
-            Harga
-          </Button>
-          <Button ukuran="kecil" onClick={() => setDialog({ jenis: 'konversi', produk: p })}>
-            Konversi
-          </Button>
-          <Button
-            ukuran="kecil"
-            varian="polos"
-            className={p.aktif ? 'text-bad' : 'text-ok'}
-            onClick={() => setDialog({ jenis: 'aktif', produk: p })}
-          >
-            {p.aktif ? 'Nonaktifkan' : 'Aktifkan'}
-          </Button>
-        </>
-      ),
-    })
-  }
 
   return (
     <Page
@@ -161,9 +134,17 @@ export function ProductsPage() {
       </Card>
 
       {dialog?.jenis === 'tambah' && <TambahProdukDialog onTutup={tutup} />}
-      {dialog?.jenis === 'ubah' && <UbahProdukDialog produk={dialog.produk} onTutup={tutup} />}
-      {dialog?.jenis === 'harga' && <HargaDialog produk={dialog.produk} onTutup={tutup} />}
-      {dialog?.jenis === 'konversi' && <KonversiDialog produk={dialog.produk} onTutup={tutup} />}
+      {dipilih && dialog?.jenis === 'detail' && (
+        <DetailProdukDialog
+          produk={dipilih}
+          batas={batas}
+          onTutup={tutup}
+          onAksi={admin ? (jenis) => setDialog({ jenis, produk: dipilih }) : undefined}
+        />
+      )}
+      {dipilih && dialog?.jenis === 'ubah' && <UbahProdukDialog produk={dipilih} onTutup={keDetail} />}
+      {dipilih && dialog?.jenis === 'harga' && <HargaDialog produk={dipilih} onTutup={keDetail} />}
+      {dipilih && dialog?.jenis === 'konversi' && <KonversiDialog produk={dipilih} onTutup={keDetail} />}
       {dialog?.jenis === 'aktif' && (
         <ConfirmDialog
           judul={dialog.produk.aktif ? 'Nonaktifkan produk?' : 'Aktifkan produk?'}
