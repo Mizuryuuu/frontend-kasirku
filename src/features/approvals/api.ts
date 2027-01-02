@@ -3,5 +3,5 @@ import { get, post } from '@/lib/http'
 import type { Keputusan } from './types'
 
 export const getMenungguVoid = () => get<Transaksi[]>('/api/transactions/void-requests')
-export const putuskanVoid = ({ id, ...body }: Keputusan) =>
-  post<Transaksi>(`/api/transactions/${id}/void-decision`, body)
+export const putuskanVoid = ({ id, setuju, catatan }: Keputusan) =>
+  post<Transaksi>(`/api/transactions/${id}/void-decision`, { setuju, catatan })

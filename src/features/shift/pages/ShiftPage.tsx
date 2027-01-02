@@ -15,7 +15,10 @@ import { Muat } from '@/components/State'
 import { useDitahan } from '@/features/pos/hooks'
 import { petakanErrorForm } from '@/lib/errors'
 import { bertanda, rupiah, tanggalJam } from '@/lib/format'
-import { useBukaShift, useCatatKas, useShiftAktif, useTutupShift } from '../hooks'
+import { PengajuanKasSaya } from '@/features/cash/components/PengajuanKasSaya'
+import { SUMBER_MODAL } from '@/features/cash/types'
+import { useAjukanKas, useBukaShift, useShiftAktif, useTutupShift } from '../hooks'
+import { Selisih } from '../components/Selisih'
 import type { ArahKas, Shift } from '../types'
 
 export function ShiftPage() {
@@ -93,8 +96,21 @@ function Baris({ label, children, kuat }: { label: string; children: ReactNode; 
 
 const RincianKas = ({ shift }: { shift: Shift }) => (
   <>
-    <Baris label="Modal awal">{rupiah(shift.modalAwal)}</Baris>
-    <Baris label="Penjualan tunai">{bertanda(shift.totalTunai, rupiah)}</Baris>
+    {shift.sumberModal && (
+      <Baris label="Sumber modal">{SUMBER_MODAL[shift.sumberModal] ?? shift.sumberModal}</Baris>
+    )}
+    {shift.modalDiharapkan != null && (
+      <Baris label="Modal seharusnya">{rupiah(shift.modalDiharapkan)}</Baris>
+    )}
+    <Baris label="Modal awal dihitung">{rupiah(shift.modalAwal)}</Baris>
+    {!!shift.selisihSerahTerima && (
+      <Baris label="Selisih modal">
+        <Selisih nilai={shift.selisihSerahTerima} />
+      </Baris>
+    )}
+    {shift.totalTunai != null && (
+      <Baris label="Penjualan tunai">{bertanda(shift.totalTunai, rupiah)}</Baris>
+    )}
     <Baris label="Kas masuk">{bertanda(shift.totalKasMasuk, rupiah)}</Baris>
     <Baris label="Kas keluar">{shift.totalKasKeluar ? rupiah(-shift.totalKasKeluar) : rupiah(0)}</Baris>
   </>
@@ -108,12 +124,12 @@ function ShiftBerjalan({ shift, onDitutup }: { shift: Shift; onDitutup: (s: Shif
         <Peringatan nada="ok">Shift terbuka sejak {tanggalJam(shift.waktuBuka)}</Peringatan>
         <dl className="mt-3">
           <RincianKas shift={shift} />
-          <Baris label="Kas seharusnya di laci" kuat>
-            {rupiah(shift.kasSeharusnya)}
-          </Baris>
         </dl>
+        <p className="mt-3 text-xs text-muted">
+          Penjualan tunai dan kas seharusnya baru terlihat setelah shift ditutup.
+        </p>
       </Card>
-      <div className="space-y-2">
+      <div className="space-y-2 lg:row-span-2">
         <Link
           to="/pos"
           className="flex h-12 items-center justify-center gap-2 rounded-xl bg-caramel text-base font-semibold text-white hover:bg-caramel-dark"
@@ -132,7 +148,14 @@ function ShiftBerjalan({ shift, onDitutup }: { shift: Shift; onDitutup: (s: Shif
           <LockKeyhole className="size-4" aria-hidden /> Tutup shift
         </Button>
       </div>
-      {dialog === 'tutup' && <TutupDialog onTutup={() => setDialog(null)} onDitutup={onDitutup} />}
+      <PengajuanKasSaya />
+      {dialog === 'tutup' && (
+        <TutupDialog
+          menunggu={shift.pengajuanMenunggu ?? 0}
+          onTutup={() => setDialog(null)}
+          onDitutup={onDitutup}
+        />
+      )}
       {(dialog === 'cash-in' || dialog === 'cash-out') && (
         <KasDialog arah={dialog} onTutup={() => setDialog(null)} />
       )}
@@ -150,14 +173,15 @@ const skemaKas = z.object({
 
 function KasDialog({ arah, onTutup }: { arah: ArahKas; onTutup: () => void }) {
   const masuk = arah === 'cash-in'
-  const catat = useCatatKas()
+  const catat = useAjukanKas()
   const { register, control, handleSubmit, setError, formState } = useForm({
     resolver: zodResolver(skemaKas),
     defaultValues: { jumlah: null, keterangan: '' },
   })
   return (
     <Modal
-      judul={masuk ? 'Catat kas masuk' : 'Catat kas keluar'}
+      judul={masuk ? 'Ajukan kas masuk' : 'Ajukan kas keluar'}
+      deskripsi="Kas baru berubah setelah Admin menyetujui"
       lebar="sm"
       onTutup={onTutup}
       terkunci={catat.isPending}
@@ -167,7 +191,7 @@ function KasDialog({ arah, onTutup }: { arah: ArahKas; onTutup: () => void }) {
             Batal
           </Button>
           <Button type="submit" form="form-kas" varian="utama" loading={catat.isPending}>
-            Simpan
+            Ajukan
           </Button>
         </>
       }
@@ -205,7 +229,15 @@ function KasDialog({ arah, onTutup }: { arah: ArahKas; onTutup: () => void }) {
   )
 }
 
-function TutupDialog({ onTutup, onDitutup }: { onTutup: () => void; onDitutup: (s: Shift) => void }) {
+function TutupDialog({
+  menunggu,
+  onTutup,
+  onDitutup,
+}: {
+  menunggu: number
+  onTutup: () => void
+  onDitutup: (s: Shift) => void
+}) {
   const tutup = useTutupShift()
   const ditahan = useDitahan().data?.length ?? 0
   const [aktual, setAktual] = useState<number | null>(null)
@@ -227,6 +259,12 @@ function TutupDialog({ onTutup, onDitutup }: { onTutup: () => void; onDitutup: (
           shift ditutup, jadi selesaikan dulu bila pelanggan masih menunggu.
         </Peringatan>
       )}
+      {menunggu > 0 && (
+        <Peringatan>
+          Ada {menunggu} pengajuan kas yang belum diputuskan Admin. Minta keputusannya dulu. Kalau shift
+          ditutup sekarang, pengajuan itu kedaluwarsa dan tidak dihitung.
+        </Peringatan>
+      )}
       <p>Hitung semua uang di laci, lalu isi jumlahnya. Shift yang sudah ditutup tidak bisa dibuka lagi.</p>
       <Field label="Kas aktual" wajib error={error}>
         <RupiahInput
@@ -242,26 +280,30 @@ function TutupDialog({ onTutup, onDitutup }: { onTutup: () => void; onDitutup: (
 }
 
 function Rekonsiliasi({ shift, onSelesai }: { shift: Shift; onSelesai: () => void }) {
-  const selisih = shift.selisih ?? 0
+  const { selisih } = shift
   return (
     <Page judul="Shift ditutup" keterangan={`${shift.kasir}, ${tanggalJam(shift.waktuTutup)}`}>
       <Card className="max-w-md p-5">
-        <div
-          className={clsx(
-            'rounded-xl px-4 py-5 text-center',
-            selisih === 0 && 'bg-ok-soft text-ok',
-            selisih < 0 && 'bg-bad-soft text-bad',
-            selisih > 0 && 'bg-warn-soft text-warn',
-          )}
-        >
-          <p className="font-semibold">
-            {selisih === 0 ? 'Kas pas' : selisih < 0 ? 'Kas kurang' : 'Kas lebih'}
-          </p>
-          <p className="text-3xl font-extrabold tabular-nums">{bertanda(selisih, rupiah)}</p>
-        </div>
+        {selisih != null && (
+          <div
+            className={clsx(
+              'rounded-xl px-4 py-5 text-center',
+              selisih === 0 && 'bg-ok-soft text-ok',
+              selisih < 0 && 'bg-bad-soft text-bad',
+              selisih > 0 && 'bg-warn-soft text-warn',
+            )}
+          >
+            <p className="font-semibold">
+              {selisih === 0 ? 'Kas pas' : selisih < 0 ? 'Kas kurang' : 'Kas lebih'}
+            </p>
+            <p className="text-3xl font-extrabold tabular-nums">{bertanda(selisih, rupiah)}</p>
+          </div>
+        )}
         <dl className="mt-3">
           <RincianKas shift={shift} />
-          <Baris label="Kas seharusnya">{rupiah(shift.kasSeharusnya)}</Baris>
+          {shift.kasSeharusnya != null && (
+            <Baris label="Kas seharusnya">{rupiah(shift.kasSeharusnya)}</Baris>
+          )}
           <Baris label="Kas aktual" kuat>
             {rupiah(shift.kasAktual)}
           </Baris>

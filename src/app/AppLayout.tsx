@@ -58,11 +58,11 @@ function TautanProfil({ className }: { className?: string }) {
 function LayoutKasir() {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2.5">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b lg:gap-x-2 xl:gap-x-4 border-line bg-surface px-4 py-2.5">
         <Merek />
         <nav
           aria-label="Menu utama"
-          className="order-last flex w-full gap-1 overflow-x-auto lg:order-none lg:w-auto lg:flex-1 lg:justify-center"
+          className="order-last flex w-full gap-1 overflow-x-auto lg:order-none lg:gap-0 xl:gap-1 lg:w-auto lg:flex-1 lg:justify-center"
         >
           {MENU_KASIR.map((m) => (
             <NavLink
@@ -70,7 +70,7 @@ function LayoutKasir() {
               to={m.ke}
               className={({ isActive }) =>
                 clsx(
-                  'flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold xl:px-3.5 xl:text-sm',
+                  'flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold lg:gap-1 lg:px-2 xl:gap-1.5 xl:px-3 xl:text-sm',
                   isActive ? 'bg-ink text-white' : 'hover:bg-sand',
                 )
               }
@@ -94,7 +94,9 @@ function LayoutKasir() {
 
 function MenuAdmin({ onPilih }: { onPilih?: () => void }) {
   const m = useDashboard().data?.menungguPersetujuan
-  const menunggu = m ? m.voidTransaksi + m.retur + m.stockOpname : 0
+  const menunggu = m
+    ? m.voidTransaksi + m.retur + m.stockOpname + m.penyesuaianStok + m.pembelian + m.kas
+    : 0
   return (
     <nav aria-label="Menu utama" className="flex-1 space-y-3 overflow-y-auto px-3 py-1">
       {MENU_ADMIN.map((g) => (

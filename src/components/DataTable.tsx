@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import type { InfoHalaman } from '@/lib/amplop'
 import { Button } from './Button'
 
 export interface Kolom<T> {
@@ -18,14 +19,19 @@ interface Props<T> {
   kosong: ReactNode
   perHalaman?: number
   sorot?: (row: T) => boolean
+  /** Paginasi dari server: `data` hanya berisi halaman yang sedang dibuka. */
+  server?: { info: InfoHalaman; onPindah: (halaman: number) => void }
 }
 
-/** Tabel dengan paginasi sisi klien. Di layar sempit tiap baris menjadi kartu. */
-export function DataTable<T>({ data, kolom, kunci, kosong, perHalaman = 15, sorot }: Props<T>) {
+/** Tabel dengan paginasi sisi klien, atau sisi server lewat `server`. Di layar sempit tiap baris menjadi kartu. */
+export function DataTable<T>({ data, kolom, kunci, kosong, perHalaman = 15, sorot, server }: Props<T>) {
   const [hal, setHal] = useState(0)
-  const total = Math.max(1, Math.ceil(data.length / perHalaman))
-  const kini = Math.min(hal, total - 1) // filter bisa memperpendek data
-  const baris = data.slice(kini * perHalaman, (kini + 1) * perHalaman)
+  const ukuran = server?.info.ukuran ?? perHalaman
+  const banyak = server?.info.totalData ?? data.length
+  const total = server?.info.totalHalaman ?? Math.max(1, Math.ceil(data.length / perHalaman))
+  const kini = server?.info.halaman ?? Math.min(hal, total - 1) // filter bisa memperpendek data
+  const baris = server ? data : data.slice(kini * perHalaman, (kini + 1) * perHalaman)
+  const pindah = server?.onPindah ?? setHal
 
   if (!data.length) return <>{kosong}</>
   return (
@@ -83,13 +89,13 @@ export function DataTable<T>({ data, kolom, kunci, kosong, perHalaman = 15, soro
       {total > 1 && (
         <div className="flex items-center justify-between border-t border-line px-4 py-3 text-xs text-muted">
           <span>
-            {kini * perHalaman + 1}-{Math.min((kini + 1) * perHalaman, data.length)} dari {data.length}
+            {kini * ukuran + 1}-{Math.min((kini + 1) * ukuran, banyak)} dari {banyak}
           </span>
           <div className="flex gap-1.5">
             <Button
               ukuran="kecil"
               disabled={kini === 0}
-              onClick={() => setHal(kini - 1)}
+              onClick={() => pindah(kini - 1)}
               aria-label="Halaman sebelumnya"
             >
               <ChevronLeft className="size-4" />
@@ -97,7 +103,7 @@ export function DataTable<T>({ data, kolom, kunci, kosong, perHalaman = 15, soro
             <Button
               ukuran="kecil"
               disabled={kini >= total - 1}
-              onClick={() => setHal(kini + 1)}
+              onClick={() => pindah(kini + 1)}
               aria-label="Halaman berikutnya"
             >
               <ChevronRight className="size-4" />

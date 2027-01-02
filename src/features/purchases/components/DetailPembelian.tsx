@@ -1,5 +1,5 @@
 import { StatusBadge } from '@/components/Badge'
-import { Rincian } from '@/components/Page'
+import { Peringatan, Rincian } from '@/components/Page'
 import { TERMIN } from '@/features/suppliers/types'
 import { angka, rupiah, tanggal, tanggalJam } from '@/lib/format'
 import type { Pembelian } from '../types'
@@ -7,17 +7,28 @@ import type { Pembelian } from '../types'
 export function DetailPembelian({ p }: { p: Pembelian }) {
   return (
     <div className="space-y-5">
+      {p.statusVerifikasi === 'DITOLAK' && (
+        <Peringatan nada="bad">
+          Pembelian ditolak Admin, stok dan utang tidak berubah.
+          {p.catatanVerifikasi && <p>Catatan: {p.catatanVerifikasi}</p>}
+        </Peringatan>
+      )}
+      {p.statusVerifikasi === 'DICATAT' && (
+        <Peringatan>Menunggu verifikasi Admin. Stok bertambah setelah disetujui.</Peringatan>
+      )}
       <Rincian
         data={[
           ['Nomor faktur', p.nomorFaktur],
           ['Supplier', p.supplier],
           ['Tanggal', tanggalJam(p.tanggal)],
-          ['Status', <StatusBadge key="s" status={p.statusPembayaran} />],
+          ['Verifikasi', <StatusBadge key="v" status={p.statusVerifikasi} />],
+          ['Pembayaran', <StatusBadge key="s" status={p.statusPembayaran} />],
           ['Termin', TERMIN[p.termin]],
           ['Jatuh tempo', tanggal(p.jatuhTempo)],
           ['Sudah dibayar', rupiah(p.totalDibayar)],
           ['Sisa utang', rupiah(p.sisaUtang)],
           ['Dicatat oleh', p.dibuatOleh],
+          ['Diverifikasi oleh', p.diverifikasiOleh ?? '-'],
         ]}
       />
       <div className="rounded-xl border border-line">

@@ -6,6 +6,7 @@ import { Field, Input, Select } from '@/components/Field'
 import { Card, Page, Peringatan } from '@/components/Page'
 import { RupiahInput } from '@/components/RupiahInput'
 import { Kosong } from '@/components/State'
+import { useSesi } from '@/features/auth/hooks'
 import { PilihProduk } from '@/features/products/components/PilihProduk'
 import { useKonversi } from '@/features/products/hooks'
 import type { Produk } from '@/features/products/types'
@@ -29,6 +30,7 @@ const jumlahSah = (s: string) => /^\d{1,9}$/.test(s) && Number(s) > 0
 const subtotal = (b: Baris) => (jumlahSah(b.jumlah) ? Number(b.jumlah) * (b.hargaBeli ?? 0) : 0)
 
 export function NewPurchasePage() {
+  const admin = useSesi().role === 'ADMIN'
   const supplier = useSupplier()
   const simpan = useCreatePembelian()
   const nomor = useRef(1)
@@ -103,7 +105,11 @@ export function NewPurchasePage() {
     )
 
   return (
-    <Page judul="Catat pembelian" keterangan="Pembelian yang sudah disimpan tidak dapat diubah">
+    <Page judul="Catat pembelian" keterangan={
+        admin
+          ? 'Langsung terverifikasi dan stok bertambah. Tidak dapat diubah setelah disimpan'
+          : 'Stok bertambah setelah Admin memverifikasi. Tidak dapat diubah setelah disimpan'
+      }>
       <form noValidate onSubmit={kirim} className="space-y-4">
         <Card className="grid gap-4 p-4 sm:grid-cols-2">
           <Field

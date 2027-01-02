@@ -35,6 +35,10 @@ const STATUS: Record<string, [string, Nada, typeof Clock]> = {
   MENUNGGU_PERSETUJUAN: ['Menunggu persetujuan', 'tunggu', Clock],
   DISETUJUI: ['Disetujui', 'ok', CircleCheck],
   DITOLAK: ['Ditolak', 'bahaya', CircleX],
+  MENUNGGU: ['Menunggu', 'tunggu', Clock],
+  KEDALUWARSA: ['Kedaluwarsa', 'netral', Ban],
+  DICATAT: ['Menunggu verifikasi', 'tunggu', Clock],
+  DIVERIFIKASI: ['Diverifikasi', 'ok', CircleCheck],
   LUNAS: ['Lunas', 'ok', CircleCheck],
   BELUM_LUNAS: ['Belum lunas', 'tunggu', Clock],
   BERHASIL: ['Berhasil', 'ok', CircleCheck],
@@ -46,8 +50,11 @@ const STATUS: Record<string, [string, Nada, typeof Clock]> = {
   NONAKTIF: ['Nonaktif', 'netral', Ban],
 }
 
-export function StatusBadge({ status }: { status: string }) {
-  const [label, nada, Ikon] = STATUS[status] ?? [status, 'netral', CircleDashed]
+/** Status menunggu punya beberapa nama di backend, jadi dikenali dari awalannya. */
+export function StatusBadge({ status }: { status: string | null | undefined }) {
+  if (!status) return <span className="text-muted">-</span>
+  const [label, nada, Ikon] = STATUS[status] ??
+    (status.startsWith('MENUNGGU') ? STATUS.MENUNGGU : undefined) ?? [status, 'netral', CircleDashed]
   return (
     <Badge nada={nada}>
       <Ikon className="size-3" aria-hidden />

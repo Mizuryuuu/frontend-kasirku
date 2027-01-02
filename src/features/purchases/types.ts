@@ -2,6 +2,8 @@ import type { Termin } from '@/features/suppliers/types'
 
 export type StatusPembelian = 'LUNAS' | 'BELUM_LUNAS'
 
+export type StatusVerifikasi = 'DICATAT' | 'DIVERIFIKASI' | 'DITOLAK'
+
 export interface ItemPembelianRequest {
   produkId: number
   satuanId: number
@@ -37,9 +39,13 @@ export interface Pembelian {
   termin: Termin
   jatuhTempo: string | null
   total: number
-  totalDibayar: number
-  sisaUtang: number
-  statusPembayaran: StatusPembelian
+  /** Kosong selama pembelian belum diverifikasi atau ditolak. */
+  totalDibayar: number | null
+  sisaUtang: number | null
+  statusPembayaran: StatusPembelian | null
+  statusVerifikasi: StatusVerifikasi
+  diverifikasiOleh: string | null
+  catatanVerifikasi: string | null
   dibuatOleh: string
   items: ItemPembelian[]
   peringatan: string[]
@@ -48,6 +54,7 @@ export interface Pembelian {
 export interface FilterPembelian {
   supplierId?: number
   status?: StatusPembelian
+  verifikasi?: StatusVerifikasi
   dari?: string
   sampai?: string
 }

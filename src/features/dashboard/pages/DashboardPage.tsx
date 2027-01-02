@@ -32,7 +32,7 @@ export function DashboardPage() {
 }
 
 function Isi({ d }: { d: Dashboard }) {
-  const { voidTransaksi, retur, stockOpname } = d.menungguPersetujuan
+  const m = d.menungguPersetujuan
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       <section className="flex flex-col justify-between rounded-2xl bg-ink p-5 text-white lg:col-span-2">
@@ -46,9 +46,13 @@ function Isi({ d }: { d: Dashboard }) {
       <Card>
         <Judul>Menunggu persetujuan</Judul>
         <ul className="p-2">
-          <Antrean ke="/persetujuan?tab=void" teks="Void transaksi" n={voidTransaksi} />
-          <Antrean ke="/persetujuan?tab=retur" teks="Retur" n={retur} />
-          <Antrean ke="/persetujuan?tab=opname" teks="Stock opname" n={stockOpname} />
+          <Antrean ke="/persetujuan?tab=void" teks="Void transaksi" n={m.voidTransaksi} />
+          <Antrean ke="/persetujuan?tab=retur" teks="Retur" n={m.retur} />
+          <Antrean ke="/persetujuan?tab=opname" teks="Stock opname" n={m.stockOpname} />
+          <Antrean ke="/persetujuan?tab=penyesuaian" teks="Penyesuaian stok" n={m.penyesuaianStok} />
+          <Antrean ke="/persetujuan?tab=pembelian" teks="Pembelian" n={m.pembelian} />
+          <Antrean ke="/persetujuan?tab=kas" teks="Kas masuk & keluar" n={m.kas} />
+          <Antrean ke="/kas" teks="Shift belum disetor" n={m.shiftBelumDiverifikasi} />
         </ul>
       </Card>
 

@@ -7,5 +7,5 @@ export const getReturSaya = () => get<Retur[]>('/api/returns/mine')
 export const selesaikan = (id: number) => post<Retur>(`/api/returns/${id}/complete`)
 export const getRetur = (status?: StatusRetur) => get<Retur[]>('/api/returns', { status })
 export const getDetailRetur = (id: number) => get<Retur>(`/api/returns/${id}`)
-export const putuskan = ({ id, ...body }: { id: number; setuju: boolean; catatan: string }) =>
-  post<Retur>(`/api/returns/${id}/decision`, body)
+export const putuskan = ({ id, setuju, catatan }: { id: number; setuju: boolean; catatan: string }) =>
+  post<Retur>(`/api/returns/${id}/decision`, { setuju, catatan })

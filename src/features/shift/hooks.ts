@@ -9,7 +9,11 @@ export const useShiftAktif = () =>
   useQuery({ queryKey: ['shift', 'aktif'], queryFn: api.getShiftAktif })
 export const useBukaShift = () => useAksi(api.bukaShift, { sukses: 'Shift dibuka', segarkan })
 export const useTutupShift = () => useAksi(api.tutupShift, { sukses: 'Shift ditutup', segarkan })
-export const useCatatKas = () => useAksi(api.catatKas, { sukses: 'Kas dicatat', segarkan: [['shift']] })
+export const useAjukanKas = () =>
+  useAksi(api.ajukanKas, {
+    sukses: 'Pengajuan kas dikirim, menunggu persetujuan Admin',
+    segarkan: [['shift'], ['cash']],
+  })
 
 export const useRiwayatShift = () =>
   useQuery({ queryKey: ['shift', 'riwayat'], queryFn: api.getRiwayatShift })

@@ -1,16 +1,24 @@
 export interface Shift {
   id: number
   kasir: string
-  status: 'DIBUKA' | 'DITUTUP'
+  /** DIVERIFIKASI setelah Admin mencatat setoran hari itu. */
+  status: 'DIBUKA' | 'DITUTUP' | 'DIVERIFIKASI'
   waktuBuka: string
   waktuTutup: string | null
+  /** Asal modal: modal harian atau serah terima dari shift sebelumnya. */
+  sumberModal?: string | null
+  modalDiharapkan?: number | null
   modalAwal: number
-  totalTunai: number
+  selisihSerahTerima?: number | null
+  /** Kosong untuk Kasir selama shift terbuka, begitu juga kasSeharusnya dan selisih. */
+  totalTunai: number | null
   totalKasMasuk: number
   totalKasKeluar: number
-  kasSeharusnya: number
+  kasSeharusnya: number | null
   kasAktual: number | null
   selisih: number | null
+  pengajuanMenunggu?: number
+  pengajuanKedaluwarsa?: number
 }
 
 export interface KasRequest {
@@ -21,6 +29,7 @@ export interface KasRequest {
 export interface Kas extends KasRequest {
   id: number
   waktu: string
+  status?: string | null
 }
 
 export type ArahKas = 'cash-in' | 'cash-out'

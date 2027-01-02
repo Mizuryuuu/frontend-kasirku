@@ -13,7 +13,7 @@ import { useSupplier } from '@/features/suppliers/hooks'
 import { rupiah, tanggal, tanggalJam } from '@/lib/format'
 import { DetailPembelian } from '../components/DetailPembelian'
 import { useDetailPembelian, usePembelian } from '../hooks'
-import type { FilterPembelian, StatusPembelian } from '../types'
+import type { FilterPembelian, StatusPembelian, StatusVerifikasi } from '../types'
 
 export function PurchasesPage() {
   const admin = useSesi().role === 'ADMIN'
@@ -39,7 +39,7 @@ export function PurchasesPage() {
       }
     >
       <Card>
-        <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-2 lg:grid-cols-[1fr_10rem_10rem_10rem_auto] lg:items-end">
+        <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-2 lg:grid-cols-[1fr_9rem_9rem_9rem_9rem_auto] lg:items-end">
           <Field label="Supplier">
             <Select
               value={filter.supplierId ?? ''}
@@ -53,7 +53,18 @@ export function PurchasesPage() {
               ))}
             </Select>
           </Field>
-          <Field label="Status">
+          <Field label="Verifikasi">
+            <Select
+              value={filter.verifikasi ?? ''}
+              onChange={(e) => ubah({ verifikasi: (e.target.value as StatusVerifikasi) || undefined })}
+            >
+              <option value="">Semua</option>
+              <option value="DICATAT">Menunggu verifikasi</option>
+              <option value="DIVERIFIKASI">Diverifikasi</option>
+              <option value="DITOLAK">Ditolak</option>
+            </Select>
+          </Field>
+          <Field label="Pembayaran">
             <Select
               value={filter.status ?? ''}
               onChange={(e) => ubah({ status: (e.target.value as StatusPembelian) || undefined })}
@@ -102,7 +113,8 @@ export function PurchasesPage() {
                 { judul: 'Tanggal', isi: (p) => tanggalJam(p.tanggal) },
                 { judul: 'Jatuh tempo', isi: (p) => tanggal(p.jatuhTempo) },
                 { judul: 'Total', kanan: true, isi: (p) => <b>{rupiah(p.total)}</b> },
-                { judul: 'Status', isi: (p) => <StatusBadge status={p.statusPembayaran} /> },
+                { judul: 'Verifikasi', isi: (p) => <StatusBadge status={p.statusVerifikasi} /> },
+                { judul: 'Pembayaran', isi: (p) => <StatusBadge status={p.statusPembayaran} /> },
                 {
                   judul: 'Tindakan',
                   aksi: true,

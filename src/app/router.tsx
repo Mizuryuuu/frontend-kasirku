@@ -26,6 +26,7 @@ export const router = createBrowserRouter([
           { path: 'pembelian/baru', element: malas(() => import('@/features/purchases/pages/NewPurchasePage'), 'NewPurchasePage') },
           { path: 'retur', element: malas(() => import('@/features/returns/pages/ReturnsPage'), 'ReturnsPage') },
           { path: 'opname', element: malas(() => import('@/features/stock-opname/pages/StockOpnamePage'), 'StockOpnamePage') },
+          { path: 'penyesuaian', element: malas(() => import('@/features/stock-adjustments/pages/StockAdjustmentsPage'), 'StockAdjustmentsPage') },
           {
             element: <RequireRole role="KASIR" />,
             children: [
@@ -45,6 +46,9 @@ export const router = createBrowserRouter([
               { path: 'supplier', element: malas(() => import('@/features/suppliers/pages/SuppliersPage'), 'SuppliersPage') },
               { path: 'utang', element: malas(() => import('@/features/debts/pages/DebtsPage'), 'DebtsPage') },
               { path: 'persetujuan', element: malas(() => import('@/features/approvals/pages/ApprovalsPage'), 'ApprovalsPage') },
+              { path: 'kas', element: malas(() => import('@/features/cash/pages/CashPage'), 'CashPage') },
+              { path: 'mutasi-stok', element: malas(() => import('@/features/stock-movements/pages/StockMovementsPage'), 'StockMovementsPage') },
+              { path: 'audit-log', element: malas(() => import('@/features/audit-logs/pages/AuditLogsPage'), 'AuditLogsPage') },
               { path: 'riwayat-shift', element: malas(() => import('@/features/shift/pages/ShiftHistoryPage'), 'ShiftHistoryPage') },
             ],
           },

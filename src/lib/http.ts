@@ -1,4 +1,5 @@
 import axios, { AxiosError } from 'axios'
+import { bukaAmplop } from './amplop'
 import { sessionStore } from './session'
 import { toast } from './toast'
 
@@ -16,18 +17,24 @@ http.interceptors.request.use((config) => {
   return config
 })
 
-http.interceptors.response.use(undefined, (err: AxiosError) => {
-  const dariLogin = err.config?.url?.includes('/api/auth/login')
-  if (err.response?.status === 401 && !dariLogin) {
-    // Abaikan balasan telat dari sesi lama bila pengguna sudah login ulang.
-    const token = sessionStore.get()?.token
-    if (token && err.config?.headers.Authorization === `Bearer ${token}`) {
-      sessionStore.set(null)
-      toast.error('Sesi Anda berakhir. Silakan masuk kembali.')
+http.interceptors.response.use(
+  (res) => {
+    res.data = bukaAmplop(res.data)
+    return res
+  },
+  (err: AxiosError) => {
+    const dariLogin = err.config?.url?.includes('/api/auth/login')
+    if (err.response?.status === 401 && !dariLogin) {
+      // Abaikan balasan telat dari sesi lama bila pengguna sudah login ulang.
+      const token = sessionStore.get()?.token
+      if (token && err.config?.headers.Authorization === `Bearer ${token}`) {
+        sessionStore.set(null)
+        toast.error('Sesi Anda berakhir. Silakan masuk kembali.')
+      }
     }
-  }
-  return Promise.reject(err)
-})
+    return Promise.reject(err)
+  },
+)
 
 export const get = <T>(url: string, params?: object) =>
   http.get<T>(url, { params }).then((r) => r.data)

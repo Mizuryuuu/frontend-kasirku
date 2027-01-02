@@ -6,16 +6,20 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Modal } from '@/components/Modal'
 import { getShiftAktif } from '@/features/shift/api'
 import { sessionStore } from '@/lib/session'
+import { logout } from '../api'
 import { useSesi } from '../hooks'
 
 /** Selalu minta konfirmasi; Kasir juga diingatkan bila shift masih terbuka (FE-02). */
 export function LogoutButton({ className }: { className?: string }) {
-  const { role } = useSesi()
+  const { role, token } = useSesi()
   const navigate = useNavigate()
   const [cek, setCek] = useState(false)
   const [dialog, setDialog] = useState<'biasa' | 'shift' | null>(null)
   const tutup = () => setDialog(null)
-  const keluar = () => sessionStore.set(null)
+  const keluar = () => {
+    void logout(token).catch(() => undefined)
+    sessionStore.set(null)
+  }
 
   async function tanya() {
     if (role !== 'KASIR') return setDialog('biasa')

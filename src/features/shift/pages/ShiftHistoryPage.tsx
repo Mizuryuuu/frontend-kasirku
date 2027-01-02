@@ -6,6 +6,7 @@ import { Modal } from '@/components/Modal'
 import { Card, Cari, Page, Rincian, Toolbar } from '@/components/Page'
 import { Kosong, Muat } from '@/components/State'
 import { jam, rupiah, tanggalJam } from '@/lib/format'
+import { SUMBER_MODAL } from '@/features/cash/types'
 import { Selisih } from '../components/Selisih'
 import { useKas, useRiwayatShift, useShift } from '../hooks'
 import type { ArahKas } from '../types'
@@ -64,8 +65,15 @@ function DetailShift({ id, onTutup }: { id: number; onTutup: () => void }) {
               ['Kasir', s.kasir],
               ['Dibuka', tanggalJam(s.waktuBuka)],
               ['Ditutup', tanggalJam(s.waktuTutup)],
-              ['Modal awal', rupiah(s.modalAwal)],
+              ['Sumber modal', s.sumberModal ? (SUMBER_MODAL[s.sumberModal] ?? s.sumberModal) : '-'],
+              ['Modal seharusnya', rupiah(s.modalDiharapkan)],
+              ['Modal awal dihitung', rupiah(s.modalAwal)],
+              ['Selisih modal', <Selisih key="m" nilai={s.selisihSerahTerima ?? null} />],
               ['Penjualan tunai', rupiah(s.totalTunai)],
+              ['Kas masuk', rupiah(s.totalKasMasuk)],
+              ['Kas keluar', rupiah(s.totalKasKeluar)],
+              ['Pengajuan kas menunggu', s.pengajuanMenunggu ?? 0],
+              ['Pengajuan kedaluwarsa', s.pengajuanKedaluwarsa ?? 0],
               ['Kas seharusnya', rupiah(s.kasSeharusnya)],
               ['Kas aktual', rupiah(s.kasAktual)],
               ['Selisih', <Selisih key="s" nilai={s.selisih} />],
@@ -96,7 +104,10 @@ function DaftarKas({ id, arah, judul }: { id: number; arah: ArahKas; judul: stri
                     {k.keterangan}
                     <span className="block text-xs text-muted">{jam(k.waktu)}</span>
                   </span>
-                  <span className="shrink-0 font-semibold tabular-nums">{rupiah(k.jumlah)}</span>
+                  <span className="flex shrink-0 flex-col items-end gap-1 font-semibold tabular-nums">
+                    {rupiah(k.jumlah)}
+                    {k.status && <StatusBadge status={k.status} />}
+                  </span>
                 </li>
               ))}
             </ul>

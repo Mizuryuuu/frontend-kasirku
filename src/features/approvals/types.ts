@@ -1,4 +1,4 @@
-export type TabPersetujuan = 'void' | 'retur' | 'opname'
+export type TabPersetujuan = 'void' | 'retur' | 'opname' | 'penyesuaian' | 'pembelian' | 'kas'
 
 export interface Keputusan {
   id: number

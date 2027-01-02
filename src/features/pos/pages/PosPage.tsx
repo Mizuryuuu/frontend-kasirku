@@ -158,8 +158,7 @@ function Kasir({ shift, idAwal }: { shift: Shift; idAwal: number | null }) {
           <p className="flex items-center gap-2">
             <Clock className="size-3.5" aria-hidden />
             <span>
-              Shift aktif, modal awal <b>{rupiah(shift.modalAwal)}</b>, perkiraan kas laci{' '}
-              <b>{rupiah(shift.kasSeharusnya)}</b>
+              Shift aktif, modal awal <b>{rupiah(shift.modalAwal)}</b>
             </span>
           </p>
           <Link to="/shift" className="font-semibold underline underline-offset-2">
